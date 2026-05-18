@@ -6,6 +6,9 @@ const tripSchema = new mongoose.Schema({
     ref: 'User',
     required: true,
   },
+  source: {
+    type: String,
+  },
   destination: {
     type: String,
   },

@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import DynamicImage from './DynamicImage';
 
 const HotelCard = ({ hotel, destination }) => {
   const navigate = useNavigate();
@@ -15,11 +16,10 @@ const HotelCard = ({ hotel, destination }) => {
       color: '#1f2937',
       fontFamily: 'sans-serif'
     }}>
-      <img 
-        src={hotel.imageUrl} 
-        alt={hotel.name} 
-        style={{ width: '100%', height: '14rem', objectFit: 'cover' }} 
-        onError={(e) => { e.target.onerror = null; e.target.src = `https://picsum.photos/seed/${encodeURIComponent(hotel.name)}/800/400`; }}
+      <DynamicImage 
+        query={`${hotel.name} hotel ${destination}`}
+        fallback="hotel"
+        label={hotel.name}
       />
       <div style={{ backgroundColor: '#f9fafb', padding: '1.25rem', display: 'flex', justifyContent: 'space-between', flex: 1 }}>
         <div style={{ flex: 1, paddingRight: '1rem' }}>

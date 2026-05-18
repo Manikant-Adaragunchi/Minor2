@@ -13,14 +13,16 @@ if (process.env.AMADEUS_CLIENT_ID && process.env.AMADEUS_CLIENT_SECRET) {
 
 const getTransportOptions = async (req, res) => {
   try {
-    const destination = req.params.destination;
+    let sourceStr = req.query.source || 'mumbai';
+    let destStr = req.query.destination || 'delhi';
 
-    // AMADEUS REQUIRES IATA CODES (e.g., 'DEL' for Delhi, 'BOM' for Mumbai)
-    // For a 2-hour sprint, we will map common inputs to codes, or fallback to a default.
+    // AMADEUS REQUIRES IATA CODES
     const iataMap = {
-      'delhi': 'DEL', 'mumbai': 'BOM', 'bengaluru': 'BLR', 'goa': 'GOI', 'jaipur': 'JAI'
+      'delhi': 'DEL', 'mumbai': 'BOM', 'bengaluru': 'BLR', 'bangalore': 'BLR', 'blr': 'BLR',
+      'goa': 'GOI', 'jaipur': 'JAI', 'chennai': 'MAA', 'kolkata': 'CCU', 'hyderabad': 'HYD'
     };
-    const destCode = iataMap[destination.toLowerCase()] || 'DEL'; // Fallback to Delhi
+    const originCode = iataMap[sourceStr.toLowerCase().trim()] || 'BOM';
+    const destCode = iataMap[destStr.toLowerCase().trim()] || 'DEL';
 
     // Set dates for next week to ensure we get live results
     const travelDate = new Date();
@@ -32,7 +34,7 @@ const getTransportOptions = async (req, res) => {
       throw new Error('Amadeus API keys missing, triggering fallback.');
     }
     const flightResponse = await amadeus.shopping.flightOffersSearch.get({
-      originLocationCode: 'BOM', // Hardcoding origin to Mumbai for the demo
+      originLocationCode: originCode,
       destinationLocationCode: destCode,
       departureDate: dateString,
       adults: '1',
@@ -42,13 +44,30 @@ const getTransportOptions = async (req, res) => {
     // Map Amadeus Data to our UI props
     const formattedFlights = flightResponse.data.map((flight, index) => {
       const segment = flight.itineraries[0].segments[0];
+      const carrierCode = segment.carrierCode || "6E";
+      const carrierMap = {
+        '6E': 'IndiGo', 'AI': 'Air India', 'UK': 'Vistara', 'SG': 'SpiceJet', 'QP': 'Akasa Air', 'I5': 'AirAsia India'
+      };
+      
+      const rawDuration = segment.duration || "PT2H0M"; // PT2H30M
+      const durationStr = rawDuration.replace('PT', '').replace('H', 'h ').replace('M', 'm').trim();
+
+      const basePrice = Math.round((parseFloat(flight.price.base) || parseFloat(flight.price.total)) * 89);
+      const totalPrice = Math.round(parseFloat(flight.price.total) * 89);
+      const taxes = totalPrice - basePrice;
+
       return {
         id: flight.id || index,
-        provider: segment.carrierCode || "Flight",
+        provider: carrierMap[carrierCode] || carrierCode,
+        logoUrl: `https://images.kiwi.com/airlines/64/${carrierCode}.png`,
         type: "Flight",
         departureTime: new Date(segment.departure.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         arrivalTime: new Date(segment.arrival.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        price: Math.round(flight.price.total * 89) // Amadeus returns Euros usually, multiply for INR approx
+        duration: durationStr,
+        price: totalPrice,
+        priceBreakdown: { base: basePrice, taxes: taxes },
+        source: "Powered by Amadeus API",
+        bookingUrl: `https://www.makemytrip.com/flights/`
       };
     });
 
@@ -58,7 +77,21 @@ const getTransportOptions = async (req, res) => {
     console.error('Amadeus API Error:', error.response ? error.response.result : error);
     // DEMO PROTECTION: Return a hardcoded flight if Amadeus rate-limits you during presentation
     res.status(200).json([
-      { id: 999, provider: "IndiGo", type: "Flight", departureTime: "09:00 AM", arrivalTime: "11:30 AM", price: 4500 }
+      { 
+        id: 999, 
+        provider: "IndiGo", 
+        logoUrl: "https://images.kiwi.com/airlines/64/6E.png",
+        type: "Flight", 
+        departureTime: "09:00 AM", 
+        arrivalTime: "11:30 AM", 
+        duration: "2h 30m",
+        price: 4500,
+        priceBreakdown: { base: 3800, taxes: 700 },
+        source: "Powered by Amadeus API",
+        bookingUrl: "https://www.goindigo.in/",
+        isFallback: true,
+        fallbackMessage: "Live transport data unavailable, showing estimated options"
+      }
     ]);
   }
 };

@@ -7,12 +7,22 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 const generateItinerary = async (req, res) => {
   try {
-    const { destination, duration, travelers, budget, preferences } = req.body;
+    let { source, destination, duration, travelers, budget, preferences, optimizeForBudget } = req.body;
 
+    // Sanitize inputs
+    source = source?.trim() || 'Unknown';
+    destination = destination?.trim() || 'Unknown';
+    
     // Validate inputs
     if (!destination || !duration || !travelers || !budget) {
       return res.status(400).json({ message: 'Missing required fields' });
     }
+
+    // Budget Classification
+    const numericBudget = parseInt(budget, 10) || 0;
+    let budgetCategory = "Mid";
+    if (numericBudget < 5000) budgetCategory = "Budget";
+    else if (numericBudget > 15000) budgetCategory = "Luxury";
 
     // Get the generative model with strict JSON schema enforcement
     const model = genAI.getGenerativeModel({
@@ -24,30 +34,63 @@ const generateItinerary = async (req, res) => {
 
     // Construct the prompt
     const prompt = `
-You are a smart, professional travel planner.
+You are a smart, professional travel planner. Act like a local expert travel guide, not an AI.
 Generate a detailed travel itinerary for the following trip:
+- Source Location: ${source}
 - Destination: ${destination}
 - Duration: ${duration} days
 - Travelers: ${travelers}
-- Budget: ${budget}
+- Total Budget: ₹${numericBudget} (INR)
+- Budget Category: ${budgetCategory}
 - Preferences: ${preferences && Array.isArray(preferences) ? preferences.join(', ') : 'None'}
+- Optimize for Budget: ${optimizeForBudget ? 'Yes, strictly recommend budget-friendly and free activities, cheap eats, and affordable transport.' : 'No, focus on best experiences within the given budget.'}
 
-You MUST respond strictly with a valid JSON object matching this exact structure:
+CONTEXT: User is traveling from ${source} to ${destination}. Provide a realistic, well-paced itinerary.
+
+RULES:
+- Each description must be UNIQUE. DO NOT repeat sentences anywhere.
+- Avoid generic phrases like: "Enjoy the view", "Explore the place".
+- Make descriptions: location-specific, time-specific (morning vs evening must feel different), and activity-based.
+- Add diversity: food experiences, local culture, hidden spots, shopping.
+- Ensure no two descriptions in the entire itinerary are similar in wording or meaning.
+- Create engaging Day Themes (e.g., "Arrival & Exploration", "Adventure & Nature").
+
+You MUST respond strictly with a valid JSON object matching this exact structure (all costs must be numbers/integers in INR):
 
 {
   "tripSummary": {
+    "source": "${source}",
     "destination": "${destination}",
     "totalDays": ${Number(duration)},
-    "estimatedCost": "",
+    "costBreakdown": { "stay": 0, "transport": 0, "food": 0, "activities": 0 },
+    "totalCost": 0,
+    "costPerPerson": 0,
     "generalSafetyTip": ""
   },
   "itinerary": [
     {
       "day": 1,
       "theme": "",
-      "morning": { "activity": "", "costEstimate": 0 },
-      "afternoon": { "activity": "", "costEstimate": 0 },
-      "evening": { "activity": "", "costEstimate": 0 },
+      "activities": [
+        {
+          "time": "Morning",
+          "place": "string (name of the specific location/landmark)",
+          "description": "string (rich, unique description)",
+          "cost": 0
+        },
+        {
+          "time": "Afternoon",
+          "place": "string (name of the specific location/landmark)",
+          "description": "string (rich, unique description)",
+          "cost": 0
+        },
+        {
+          "time": "Evening",
+          "place": "string (name of the specific location/landmark)",
+          "description": "string (rich, unique description)",
+          "cost": 0
+        }
+      ],
       "localFoodSuggestion": ""
     }
   ]
@@ -76,17 +119,22 @@ Ensure that the itinerary array has exactly ${duration} items (one for each day)
     // Fallback data for demo in case of rate limits or other API errors
     const fallbackData = {
       tripSummary: {
-        destination: req.body.destination || "Unknown Destination",
-        totalDays: Number(req.body.duration) || 3,
-        estimatedCost: "₹25000",
+        source: source,
+        destination: destination,
+        totalDays: Number(duration) || 3,
+        costBreakdown: { stay: 8000, transport: 5000, food: 7000, activities: 5000 },
+        totalCost: 25000,
+        costPerPerson: 12500,
         generalSafetyTip: "Stay alert in crowded tourist areas and keep valuables secure."
       },
       itinerary: Array.from({ length: Number(req.body.duration) || 3 }).map((_, i) => ({
         day: i + 1,
         theme: "Exploring the highlights",
-        morning: { activity: "Visit the main city square and historic monuments.", costEstimate: 500 },
-        afternoon: { activity: "Enjoy a local lunch and visit a museum.", costEstimate: 800 },
-        evening: { activity: "Stroll around the popular market area.", costEstimate: 1000 },
+        activities: [
+          { time: "Morning", place: "City Center Square", description: "Begin your morning with a peaceful walk through the historic square, admiring the architecture and enjoying a fresh coffee at a local cafe.", cost: 500 },
+          { time: "Afternoon", place: "National Museum", description: "Dive into the local culture with a guided tour of the museum, discovering hidden artifacts and fascinating history.", cost: 800 },
+          { time: "Evening", place: "Riverside Market", description: "Stroll along the bustling riverside, browsing unique handicrafts and tasting authentic street food as the sun sets.", cost: 1000 }
+        ],
         localFoodSuggestion: "Try the street food delicacies popular in the region."
       }))
     };
@@ -96,7 +144,7 @@ Ensure that the itinerary array has exactly ${duration} items (one for each day)
 
 const saveTrip = async (req, res) => {
   try {
-    const { destination, duration, budget, itineraryData } = req.body;
+    const { source, destination, duration, budget, itineraryData } = req.body;
 
     if (!destination || !duration || !budget || !itineraryData) {
       return res.status(400).json({ message: 'Missing required fields for saving trip' });
@@ -104,6 +152,7 @@ const saveTrip = async (req, res) => {
 
     const trip = new Trip({
       user: req.user.id,
+      source,
       destination,
       duration,
       budget,

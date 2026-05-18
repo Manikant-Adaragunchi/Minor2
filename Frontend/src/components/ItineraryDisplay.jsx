@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import api from '../services/api';
 import TransportOptions from './TransportOptions';
 import HotelCard from './HotelCard';
+import DynamicImage from './DynamicImage';
+import TrustBadge from './TrustBadge';
+import BudgetDashboard from './BudgetDashboard';
 
 
 const ItineraryDisplay = ({ data, requestData }) => {
@@ -32,6 +35,7 @@ const ItineraryDisplay = ({ data, requestData }) => {
     setSaving(true);
     try {
       await api.post('/trips/save', {
+        source: requestData.source,
         destination: requestData.destination,
         duration: requestData.duration,
         budget: requestData.budget,
@@ -53,26 +57,69 @@ const ItineraryDisplay = ({ data, requestData }) => {
   return (
     <div className="itinerary-display">
       <div className="glass-container summary-card" style={{ padding: 0, overflow: 'hidden' }}>
-        <img 
-          src={`https://image.pollinations.ai/prompt/Beautiful%20scenery%20of%20${encodeURIComponent(tripSummary.destination)}?width=1200&height=400&nologo=true`} 
-          alt="Destination Banner" 
-          className="destination-banner" 
-          onError={(e) => { e.target.onerror = null; e.target.src = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80"; }}
+        <DynamicImage 
+          query={`Beautiful scenery of ${tripSummary.destination}`}
+          fallback="city"
+          width="100%"
+          height="400px"
+          className="destination-banner"
         />
         <div style={{ padding: '2rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
-          <div className="summary-details">
-            <h3>{tripSummary.destination}</h3>
-            <p style={{ color: 'var(--text-secondary)' }}>
-              {tripSummary.totalDays} Days • {tripSummary.generalSafetyTip || "Safe travels!"}
+        <div className="summary-details">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '1.1rem', background: 'rgba(255,255,255,0.08)', padding: '0.3rem 0.8rem', borderRadius: '999px' }}>{requestData?.source || tripSummary.source || '...'}</span>
+              <span style={{ fontSize: '1.2rem', color: 'var(--accent-color)' }}>→</span>
+              <span style={{ fontSize: '1.1rem', background: 'rgba(59,130,246,0.15)', padding: '0.3rem 0.8rem', borderRadius: '999px', color: 'var(--accent-color)' }}>{tripSummary.destination}</span>
+            </div>
+            <p style={{ color: 'var(--text-secondary)', margin: 0 }}>
+              {tripSummary.totalDays} Days • {requestData?.travelers || 1} Traveler(s) • {tripSummary.generalSafetyTip || "Safe travels!"}
             </p>
           </div>
-          <div className="summary-cost">
-            ${tripSummary.estimatedCost || "TBD"}
+          <div className="summary-cost" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', minWidth: '320px', background: 'rgba(0,0,0,0.2)', padding: '1rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.75rem' }}>
+              <div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total Cost</div>
+                <div style={{ fontSize: '1.75rem', fontWeight: 'bold', lineHeight: 1 }}>₹{(tripSummary.totalCost || 0).toLocaleString('en-IN')}</div>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Per Person</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: 'bold', lineHeight: 1 }}>₹{(tripSummary.costPerPerson || 0).toLocaleString('en-IN')}</div>
+              </div>
+            </div>
+            {tripSummary.costBreakdown && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.2rem' }}>
+                  <span style={{ fontSize: '1.2rem' }}>🏨</span>
+                  <span style={{ color: 'var(--text-secondary)', fontSize: '0.7rem', textTransform: 'uppercase' }}>Stay</span>
+                  <strong>${tripSummary.costBreakdown.stay}</strong>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.2rem' }}>
+                  <span style={{ fontSize: '1.2rem' }}>✈️</span>
+                  <span style={{ color: 'var(--text-secondary)', fontSize: '0.7rem', textTransform: 'uppercase' }}>Transport</span>
+                  <strong>${tripSummary.costBreakdown.transport}</strong>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.2rem' }}>
+                  <span style={{ fontSize: '1.2rem' }}>🍔</span>
+                  <span style={{ color: 'var(--text-secondary)', fontSize: '0.7rem', textTransform: 'uppercase' }}>Food</span>
+                  <strong>${tripSummary.costBreakdown.food}</strong>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.2rem' }}>
+                  <span style={{ fontSize: '1.2rem' }}>🎟️</span>
+                  <span style={{ color: 'var(--text-secondary)', fontSize: '0.7rem', textTransform: 'uppercase' }}>Activities</span>
+                  <strong>${tripSummary.costBreakdown.activities}</strong>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
 
-      <TransportOptions destination={tripSummary.destination} />
+      <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginTop: '1.5rem' }}>
+        <TrustBadge icon="✨" text="AI Generated using Google Gemini" tooltip="This itinerary was dynamically created using Google Gemini's advanced AI models based on your preferences." />
+        <TrustBadge icon="📸" text="Images powered by Pexels API" tooltip="High-quality, royalty-free images fetched dynamically to match your destinations." />
+      </div>
+
+      <TransportOptions source={requestData?.source} destination={tripSummary.destination} />
 
       {/* Hotels Section */}
       <h3 style={{ marginBottom: '1.5rem', borderBottom: '1px solid var(--glass-border)', paddingBottom: '0.5rem', marginTop: '2rem' }}>
@@ -119,32 +166,16 @@ const ItineraryDisplay = ({ data, requestData }) => {
           </div>
 
           <div className="activity-grid">
-            <div className="activity-card activity-morning">
-              <img src={`https://image.pollinations.ai/prompt/${encodeURIComponent(tripSummary.destination + ' ' + dayData.morning.activity)}?width=500&height=300&nologo=true`} alt="Morning" className="activity-image" onError={(e) => { e.target.onerror = null; e.target.src = "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=500&q=80"; }} />
-              <div className="activity-content">
-                <span className="activity-time">Morning</span>
-                <p className="activity-desc">{dayData.morning.activity}</p>
-                <span className="cost-badge">Est. ${dayData.morning.costEstimate}</span>
+            {dayData.activities && dayData.activities.map((activity, actIdx) => (
+              <div key={`${index}-${actIdx}`} className={`activity-card activity-${activity.time.toLowerCase()}`}>
+                <DynamicImage query={`${tripSummary.destination} ${activity.place}`} fallback="city" className="activity-image" height="200px" />
+                <div className="activity-content">
+                  <span className="activity-time">{activity.time}</span>
+                  <p className="activity-desc">{activity.description}</p>
+                  <span className="cost-badge">Est. ₹{activity.cost?.toLocaleString('en-IN') || 0}</span>
+                </div>
               </div>
-            </div>
-            
-            <div className="activity-card activity-afternoon">
-              <img src={`https://image.pollinations.ai/prompt/${encodeURIComponent(tripSummary.destination + ' ' + dayData.afternoon.activity)}?width=500&height=300&nologo=true`} alt="Afternoon" className="activity-image" onError={(e) => { e.target.onerror = null; e.target.src = "https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=500&q=80"; }} />
-              <div className="activity-content">
-                <span className="activity-time">Afternoon</span>
-                <p className="activity-desc">{dayData.afternoon.activity}</p>
-                <span className="cost-badge">Est. ${dayData.afternoon.costEstimate}</span>
-              </div>
-            </div>
-            
-            <div className="activity-card activity-evening">
-              <img src={`https://image.pollinations.ai/prompt/${encodeURIComponent(tripSummary.destination + ' ' + dayData.evening.activity)}?width=500&height=300&nologo=true`} alt="Evening" className="activity-image" onError={(e) => { e.target.onerror = null; e.target.src = "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=500&q=80"; }} />
-              <div className="activity-content">
-                <span className="activity-time">Evening</span>
-                <p className="activity-desc">{dayData.evening.activity}</p>
-                <span className="cost-badge">Est. ${dayData.evening.costEstimate}</span>
-              </div>
-            </div>
+            ))}
           </div>
           
           {dayData.localFoodSuggestion && (
@@ -155,6 +186,8 @@ const ItineraryDisplay = ({ data, requestData }) => {
         </div>
       ))}
 
+      <BudgetDashboard tripSummary={tripSummary} itinerary={itinerary} />
+
       <div style={{ marginTop: '2rem', textAlign: 'center' }}>
         <button 
           onClick={handleSaveTrip} 
@@ -164,6 +197,10 @@ const ItineraryDisplay = ({ data, requestData }) => {
         >
           {saving ? 'Saving...' : '💾 Save Trip to History'}
         </button>
+      </div>
+
+      <div style={{ marginTop: '3rem', padding: '1.5rem', borderTop: '1px solid var(--glass-border)', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+        <p style={{ margin: 0 }}>⚠️ <strong>Disclaimer:</strong> Data may vary in real-time. Verify before booking.</p>
       </div>
     </div>
   );

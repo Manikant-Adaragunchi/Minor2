@@ -23,6 +23,7 @@ app.use('/api/bookings', require('./routes/bookingRoutes'));
 app.use('/api/transport', require('./routes/transportRoutes'));
 app.use('/api/chat', require('./routes/chatRoutes'));
 app.use('/api/hotels', require('./routes/hotelRoutes'));
+app.use('/api/images', require('./routes/imageRoutes'));
 
 // Basic Error Handling
 app.use((err, req, res, next) => {

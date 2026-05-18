@@ -1,8 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
-  --bg-dark: #0f172a;
-  --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  --bg-dark: #0f2027;
+  --bg-gradient: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
   --glass-bg: rgba(255, 255, 255, 0.05);
   --glass-border: rgba(255, 255, 255, 0.1);
   --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
@@ -58,13 +58,18 @@ a:hover {
 
 /* Glassmorphism Utilities */
 .glass-container {
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
-  box-shadow: var(--glass-shadow);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
   padding: 2rem;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-container:hover {
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
 }
 
 /* Forms */
@@ -255,11 +260,17 @@ a:hover {
 
 .activity-card {
   padding: 0;
-  border-radius: 12px;
-  border: 1px solid;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.1);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.activity-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.4);
 }
 
 .activity-image {
@@ -340,4 +351,52 @@ a:hover {
 .empty-state h3 {
   color: var(--text-primary);
   margin-bottom: 0.5rem;
+}
+
+/* ── Navbar ───────────────────────────────────── */
+nav a:hover {
+  color: var(--text-primary) !important;
+  transform: translateY(-1px);
+}
+
+/* ── Dashboard Grid ───────────────────────────── */
+.dashboard-sidebar {
+  position: sticky;
+  top: 100px;
+}
+
+.dashboard-main {
+  min-height: 60vh;
+}
+
+/* ── Animations ───────────────────────────────── */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.skeleton-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.loading-spinner > p {
+  animation: fadeIn 0.5s ease;
+}
+
+/* ── Budget Dashboard ─────────────────────────── */
+.recharts-tooltip-wrapper,
+.chartjs-tooltip {
+  background: rgba(15, 32, 39, 0.9) !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  border-radius: 8px !important;
 }
