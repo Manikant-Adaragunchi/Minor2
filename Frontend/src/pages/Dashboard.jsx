@@ -99,7 +99,7 @@ const Dashboard = () => {
           <TravelHistory />
         </div>
       )}
-      <TravelAgentChat context={tripRequestData?.destination ? `Destination: ${tripRequestData.destination}, Duration: ${tripRequestData.duration} days, Budget: ${tripRequestData.budget}` : null} />
+      <TravelAgentChat destination={tripRequestData?.destination || 'your destination'} />
     </div>
   );
 };

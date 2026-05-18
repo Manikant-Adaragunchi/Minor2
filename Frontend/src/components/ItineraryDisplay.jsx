@@ -80,8 +80,24 @@ const ItineraryDisplay = ({ data, requestData }) => {
       </h3>
       
       {loadingHotels ? (
-        <div className="glass-container" style={{ padding: '1.5rem', textAlign: 'center' }}>
-          <p>Finding the best stays...</p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="glass-container skeleton-pulse" style={{ height: '350px', display: 'flex', flexDirection: 'column', padding: 0 }}>
+              <div style={{ width: '100%', height: '14rem', background: 'var(--glass-border)' }}></div>
+              <div style={{ padding: '1.25rem', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                <div>
+                  <div style={{ width: '60%', height: '24px', background: 'var(--glass-border)', marginBottom: '8px', borderRadius: '4px' }}></div>
+                  <div style={{ width: '40%', height: '16px', background: 'var(--glass-border)', marginBottom: '16px', borderRadius: '4px' }}></div>
+                  <div style={{ width: '30%', height: '16px', background: 'var(--glass-border)', marginBottom: '8px', borderRadius: '4px' }}></div>
+                </div>
+                <div style={{ alignSelf: 'flex-end', width: '30%', height: '36px', background: 'var(--glass-border)', borderRadius: '4px' }}></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (!hotels || hotels.length === 0) ? (
+        <div className="glass-container" style={{ padding: '1.5rem', textAlign: 'center', marginBottom: '2rem' }}>
+          <p>Live hotel data is currently unavailable. Please proceed with your trip planning.</p>
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>

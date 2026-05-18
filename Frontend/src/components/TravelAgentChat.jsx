@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import api from '../services/api';
 
-const TravelAgentChat = ({ context }) => {
+const TravelAgentChat = ({ destination }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
     { role: 'ai', text: 'Hi there! I am your AI Travel Agent. How can I help you with your trip today?' }
@@ -32,7 +32,7 @@ const TravelAgentChat = ({ context }) => {
     try {
       const response = await api.post('/chat', {
         message: userMsg,
-        context: context || 'User is browsing the dashboard.'
+        destination: destination || 'your destination'
       });
       setMessages((prev) => [...prev, { role: 'ai', text: response.data.text }]);
     } catch (error) {

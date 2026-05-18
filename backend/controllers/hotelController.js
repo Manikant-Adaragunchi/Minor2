@@ -32,9 +32,9 @@ const getHotels = async (req, res) => {
     }
 
     // Map over array to inject dynamic Pollinations AI imageUrl
-    hotels = hotels.map(hotel => ({
+    hotels = hotels.map((hotel, index) => ({
       ...hotel,
-      imageUrl: `https://image.pollinations.ai/prompt/${encodeURIComponent(hotel.name + ' hotel in ' + destination)}?width=800&height=400&nologo=true`
+      imageUrl: `https://image.pollinations.ai/prompt/${encodeURIComponent(hotel.name + ' hotel in ' + destination)}?width=800&height=400&nologo=true&seed=${Math.floor(Math.random() * 10000) + index}`
     }));
 
     res.status(200).json(hotels);

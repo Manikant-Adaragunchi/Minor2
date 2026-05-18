@@ -19,7 +19,7 @@ const HotelCard = ({ hotel, destination }) => {
         src={hotel.imageUrl} 
         alt={hotel.name} 
         style={{ width: '100%', height: '14rem', objectFit: 'cover' }} 
-        onError={(e) => { e.target.onerror = null; e.target.src = "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80"; }}
+        onError={(e) => { e.target.onerror = null; e.target.src = `https://picsum.photos/seed/${encodeURIComponent(hotel.name)}/800/400`; }}
       />
       <div style={{ backgroundColor: '#f9fafb', padding: '1.25rem', display: 'flex', justifyContent: 'space-between', flex: 1 }}>
         <div style={{ flex: 1, paddingRight: '1rem' }}>

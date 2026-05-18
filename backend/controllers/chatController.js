@@ -3,7 +3,7 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 const handleChat = async (req, res) => {
   try {
-    const { message, context } = req.body;
+    const { message, destination } = req.body;
 
     if (!message) {
       return res.status(400).json({ message: 'Message is required' });
@@ -12,12 +12,10 @@ const handleChat = async (req, res) => {
     const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
 
     const prompt = `
-You are a helpful and knowledgeable Live AI Travel Agent for a smart trip planner.
-Context about the user's current trip or destination: ${context || 'General travel inquiry'}
+You are a highly knowledgeable local travel guide for ${destination || 'the requested location'}.
+Respond to the following message from a traveler clearly and concisely.
 
 User message: ${message}
-
-Provide a concise, helpful, and friendly response.
 `;
 
     const result = await model.generateContent(prompt);

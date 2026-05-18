@@ -26,13 +26,49 @@ const TransportOptions = ({ destination }) => {
 
   if (loading) {
     return (
-      <div className="glass-container" style={{ padding: '1.5rem', marginTop: '1.5rem', textAlign: 'center' }}>
-        <p>Finding the best routes to {destination}...</p>
+      <div className="transport-options" style={{ marginTop: '1.5rem' }}>
+        <style>
+          {`
+            @keyframes pulse {
+              0%, 100% { opacity: 1; }
+              50% { opacity: 0.5; }
+            }
+            .skeleton-pulse {
+              animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            }
+          `}
+        </style>
+        <h3 style={{ marginBottom: '1rem', borderBottom: '1px solid var(--glass-border)', paddingBottom: '0.5rem' }}>
+          Transport Options to {destination}
+        </h3>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="glass-container skeleton-pulse" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.5rem', height: '80px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', width: '50%' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'var(--glass-border)' }}></div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ width: '50%', height: '16px', borderRadius: '4px', background: 'var(--glass-border)', marginBottom: '8px' }}></div>
+                  <div style={{ width: '70%', height: '12px', borderRadius: '4px', background: 'var(--glass-border)' }}></div>
+                </div>
+              </div>
+              <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', width: '20%' }}>
+                <div style={{ width: '80%', height: '20px', borderRadius: '4px', background: 'var(--glass-border)', marginBottom: '8px' }}></div>
+                <div style={{ width: '100%', height: '32px', borderRadius: '4px', background: 'var(--glass-border)' }}></div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
 
-  if (options.length === 0) return null;
+  if (!options || options.length === 0) {
+    return (
+      <div className="glass-container" style={{ padding: '1.5rem', marginTop: '1.5rem', textAlign: 'center' }}>
+        <p>Live transport data is currently unavailable. Please proceed with your trip planning.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="transport-options" style={{ marginTop: '1.5rem' }}>
